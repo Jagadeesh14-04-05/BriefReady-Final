@@ -80,7 +80,7 @@ type Tab =
 }
 
 function FeatureChart({ items, kind }: { items: ProjectFeature[]; kind: "cost" | "hours" }) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+const [hoveredId, setHoveredId] = useState<number | null>(null);
   const values = items.map((item) => Number(kind === "cost" ? item.cost : item.hours) || 0);
   const max = Math.max(1, ...values) * 1.18;
   const width = Math.max(520, items.length * 118);
@@ -99,7 +99,7 @@ function FeatureChart({ items, kind }: { items: ProjectFeature[]; kind: "cost" |
       {points.map((point, index) => <g key={point.item.id} className={`chart-point-group ${hoveredId === point.item.id ? "is-hovered" : ""}`} onMouseEnter={() => setHoveredId(point.item.id)} onMouseLeave={() => setHoveredId(null)} onFocus={() => setHoveredId(point.item.id)} onBlur={() => setHoveredId(null)} tabIndex={0} aria-label={`${point.item.name}: ${format(point.value)}`}>
         <circle cx={point.x} cy={point.y} r="17" className="chart-point-halo"/><circle cx={point.x} cy={point.y} r="8" className={`chart-point chart-point-${index%5}`}/>
         {hoveredId === point.item.id && <text x={point.x} y={point.y+5} textAnchor="middle" fontSize="17" aria-hidden="true">🗺️</text>}
-        {hoveredId === point.item.id && <foreignObject x={Math.max(8, Math.min(width-202, point.x-95))} y={Math.max(4, point.y-88)} width="194" height="78" className="chart-tooltip-foreign"><div xmlns="http://www.w3.org/1999/xhtml" className="chart-hover-card" key={point.item.id}><span>FEATURE DETAIL</span><strong>{point.item.name}</strong><b>{format(point.value)}</b></div></foreignObject>}
+        {hoveredId === point.item.id && <foreignObject x={Math.max(8, Math.min(width-202, point.x-95))} y={Math.max(4, point.y-88)} width="194" height="78" className="chart-tooltip-foreign"><div className="chart-hover-card" key={point.item.id}><span>FEATURE DETAIL</span><strong>{point.item.name}</strong><b>{format(point.value)}</b></div></foreignObject>}
         <text x={point.x} y={height-27} textAnchor="middle" className="chart-x-label">{point.item.name.length > 15 ? point.item.name.slice(0,13)+"…" : point.item.name}</text>
       </g>)}
     </svg></div>
