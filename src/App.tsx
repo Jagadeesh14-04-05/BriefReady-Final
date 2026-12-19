@@ -298,11 +298,29 @@ async function openProject(projectId: string) {
     return;
   }
 
+  const storedAnalysis = data.analysis as (Partial<Analysis> & {
+    projectFeatures?: ReturnType<typeof detectProjectFeatures>;
+  }) | null;
+
+  const hasValidAnalysis =
+    Boolean(storedAnalysis?.projectType) &&
+    Array.isArray(storedAnalysis?.findings) &&
+    Array.isArray(storedAnalysis?.vague) &&
+    Array.isArray(storedAnalysis?.questions);
+
+  const restoredAnalysis: Analysis = hasValidAnalysis
+    ? storedAnalysis as Analysis
+    : analyzeRequest(data.request_text);
+
   setCurrentProjectId(data.id);
   setProjectName(data.title || "");
   setRequest(data.request_text || "");
-  setAnalysis(data.analysis as Analysis | null);
-  setProjectFeatures(data.analysis?.projectFeatures ?? (data.analysis ? detectProjectFeatures(data.request_text || "", data.analysis.projectType) : []));
+  setAnalysis(restoredAnalysis);
+  setProjectFeatures(
+    Array.isArray(storedAnalysis?.projectFeatures)
+      ? storedAnalysis.projectFeatures
+      : detectProjectFeatures(data.request_text || "", restoredAnalysis.projectType)
+  );
   setClientBudget(data.analysis?.budgetPlan?.clientBudget || "");
   setBudgetUnlocked(Boolean(data.client_reply || data.analysis?.budgetPlan?.clientBudget));
   setDeadline(data.analysis?.budgetPlan?.deadline || detectReplyDeadline(data.client_reply || "") || extractProjectDate(data.request_text || ""));
